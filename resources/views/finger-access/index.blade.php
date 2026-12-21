@@ -634,7 +634,11 @@
         stream.onerror = function () {
             streamErrors++;
 
-            if (streamErrors < 2) { return; }
+            // Browser berhenti menyambung ulang jika server menjawab selain 200, misalnya 401.
+            // Dalam kasus itu, error kedua tidak pernah datang. Jadi langsung pakai jalur cadangan.
+            var browserGaveUp = stream.readyState === EventSource.CLOSED;
+
+            if (streamErrors < 2 && !browserGaveUp) { return; }
 
             // SSE gagal dua kali. Tutup stream dan pakai jalur cadangan.
             closeStream();
