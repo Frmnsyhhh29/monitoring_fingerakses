@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -36,8 +37,86 @@ class LoginTest extends TestCase
         $response->assertSee('Masuk');
     }
 
+    public function test_login_berhasil_redirect_ke_dashboard(): void
+    {
+        $admin = $this->makeAdmin();
+
+        $response = $this->post('/login', [
+            'email' => 'admin@example.com',
+            'password' => 'rahasia-benar',
+        ]);
+
+        $response->assertRedirect('/');
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_login_berhasil_kembali_ke_halaman_yang_diminta(): void
+    {
+        $this->makeAdmin();
+
+        $this->get('/finger-access/export')->assertRedirect('/login');
+
+        $response = $this->post('/login', [
+            'email' => 'admin@example.com',
+            'password' => 'rahasia-benar',
+        ]);
+
+        $response->assertRedirect('/finger-access/export');
+    }
+
+    public function test_login_gagal_memberi_pesan_sama_untuk_email_salah_dan_password_salah(): void
+    {
+        $this->makeAdmin();
+
+        $attempts = [
+            ['email' => 'salah@example.com', 'password' => 'rahasia-benar'],
+            ['email' => 'admin@example.com', 'password' => 'password-salah'],
+        ];
+
+        foreach ($attempts as $credentials) {
+            $response = $this->from('/login')->post('/login', $credentials);
+
+            $response->assertRedirect('/login');
+            $this->assertGuest();
+
+            $this->get('/login')->assertSee('Email atau password salah.');
+        }
+    }
+
+    public function test_percobaan_gagal_keenam_dalam_satu_menit_ditolak(): void
+    {
+        $this->makeAdmin();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->from('/login')->post('/login', [
+                'email' => 'admin@example.com',
+                'password' => 'password-salah',
+            ])->assertRedirect('/login');
+        }
+
+        $this->get('/login')->assertSee('Email atau password salah.');
+
+        // Percobaan ke-6 memakai password benar. Rate limit tetap menolak.
+        $this->from('/login')->post('/login', [
+            'email' => 'admin@example.com',
+            'password' => 'rahasia-benar',
+        ])->assertRedirect('/login');
+
+        $this->assertGuest();
+        $page = $this->get('/login')->getContent();
+        $this->assertMatchesRegularExpression('/Terlalu banyak percobaan\. Coba lagi dalam \d+ detik\./', $page);
+    }
+
     public function test_health_check_up_terbuka_tanpa_session(): void
     {
         $this->get('/up')->assertOk();
+    }
+
+    private function makeAdmin(): User
+    {
+        return User::factory()->create([
+            'email' => 'admin@example.com',
+            'password' => 'rahasia-benar',
+        ]);
     }
 }
