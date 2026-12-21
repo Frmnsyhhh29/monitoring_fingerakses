@@ -58,6 +58,17 @@ batas yang lebih tinggi dan menulis peringatan.
 
 ---
 
+## Akses
+
+| Istilah | Arti | Jangan pakai |
+| --- | --- | --- |
+| **Admin** | Satu-satunya orang yang boleh membuka aplikasi. Aplikasi tidak punya admin kedua dan tidak punya peran lain. | "user", "pengguna", "operator" |
+| **Login** | Tindakan admin membuktikan identitas dengan email dan password di halaman `/login`. Semua halaman dan endpoint butuh login, kecuali `/up`. | "sign in", "masuk" sebagai nama fitur |
+| **Logout** | Tindakan admin mengakhiri session di satu browser. | "sign out" |
+| **Session** | Bukti login yang tersimpan di satu browser. Berakhir setelah 1 bulan tanpa aktivitas, atau saat password admin diganti. | "token" |
+
+---
+
 ## Di luar ruang lingkup
 
 Istilah berikut sering muncul, tetapi **tidak** termasuk aplikasi ini. Jangan pakai
