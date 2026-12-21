@@ -19,6 +19,8 @@ x-app-environment: &app-environment
   DB_USERNAME: ${DB_USERNAME:-fingerakses}
   DB_PASSWORD: ${DB_PASSWORD:-fingerakses}
   SESSION_DRIVER: database
+  # 43200 menit = 30 hari. Ini batas idle. Stream SSE terus memperbarui session.
+  SESSION_LIFETIME: 43200
   CACHE_STORE: database
   QUEUE_CONNECTION: database
 
