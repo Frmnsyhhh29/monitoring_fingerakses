@@ -107,6 +107,49 @@ class LoginTest extends TestCase
         $this->assertMatchesRegularExpression('/Terlalu banyak percobaan\. Coba lagi dalam \d+ detik\./', $page);
     }
 
+    public function test_logout_mengakhiri_session(): void
+    {
+        $this->makeAdmin();
+
+        $this->post('/login', [
+            'email' => 'admin@example.com',
+            'password' => 'rahasia-benar',
+        ])->assertRedirect('/');
+        $this->get('/')->assertOk();
+
+        $this->post('/logout')->assertRedirect('/login');
+
+        $this->assertGuest();
+        $this->get('/')->assertRedirect('/login');
+    }
+
+    public function test_logout_hanya_menerima_post(): void
+    {
+        $this->loginAsAdmin();
+
+        $this->get('/logout')->assertMethodNotAllowed();
+    }
+
+    public function test_dashboard_punya_tombol_keluar_dengan_csrf(): void
+    {
+        $this->loginAsAdmin();
+
+        $response = $this->get('/');
+
+        $response->assertSee('action="'.route('logout').'"', false);
+        $response->assertSee('name="_token"', false);
+        $response->assertSee('Keluar');
+    }
+
+    public function test_dashboard_memuat_url_login_untuk_polling_401(): void
+    {
+        $this->loginAsAdmin();
+
+        $response = $this->get('/');
+
+        $response->assertSee('var loginUrl = "'.route('login').'"', false);
+    }
+
     public function test_health_check_up_terbuka_tanpa_session(): void
     {
         $this->get('/up')->assertOk();
