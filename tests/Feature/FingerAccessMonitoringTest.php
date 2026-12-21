@@ -28,6 +28,8 @@ class FingerAccessMonitoringTest extends TestCase
 
     public function test_index_page_menampilkan_judul_monitoring(): void
     {
+        $this->loginAsAdmin();
+
         $this->makeDevice();
 
         $response = $this->get('/');
@@ -40,6 +42,8 @@ class FingerAccessMonitoringTest extends TestCase
 
     public function test_endpoint_data_mengembalikan_json_sesuai_kontrak(): void
     {
+        $this->loginAsAdmin();
+
         $this->travelTo(Carbon::parse('2026-12-01 10:22:31'));
 
         $this->makeDevice([
@@ -90,6 +94,8 @@ class FingerAccessMonitoringTest extends TestCase
 
     public function test_export_csv_mengembalikan_header_yang_benar(): void
     {
+        $this->loginAsAdmin();
+
         $this->makeDevice([
             'status' => 'online',
             'last_checked_at' => now(),
