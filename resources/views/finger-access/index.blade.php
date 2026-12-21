@@ -358,7 +358,7 @@
 
     <div class="empty" id="empty-state">Tidak ada perangkat yang cocok dengan pencarian.</div>
 
-    <p class="footer">Sistem monitoring presensi fingerprint &mdash; skripsi, PT Sanbe Farma Unit 2</p>
+    <p class="footer">Sistem monitoring status jaringan perangkat finger access &mdash; skripsi, PT Sanbe Farma Unit 2</p>
 </div>
 
 <script>
