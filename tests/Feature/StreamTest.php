@@ -35,6 +35,8 @@ class StreamTest extends TestCase
 
     public function test_stream_mengirim_event_status_lalu_close(): void
     {
+        $this->loginAsAdmin();
+
         $this->makeDevice(['status' => 'online', 'last_checked_at' => now()]);
 
         // Nilai 0 membuat stream hanya mengirim satu event, agar test deterministik.
@@ -53,6 +55,8 @@ class StreamTest extends TestCase
 
     public function test_payload_stream_sama_dengan_data_endpoint(): void
     {
+        $this->loginAsAdmin();
+
         $this->travelTo(Carbon::parse('2026-12-01 10:22:31'));
 
         $this->makeDevice(['status' => 'online', 'last_checked_at' => now()]);
@@ -85,6 +89,8 @@ class StreamTest extends TestCase
 
     public function test_halaman_dashboard_memuat_url_stream(): void
     {
+        $this->loginAsAdmin();
+
         $this->makeDevice();
 
         $response = $this->get('/');

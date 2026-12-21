@@ -58,15 +58,21 @@ pengamatan pertama). Riwayat inilah yang dipakai untuk kolom **Uptime 24 Jam**.
    docker compose exec app php artisan db:seed
    ```
 
-3. Buka <http://localhost:8000>.
+3. Buat admin satu kali setelah deploy pertama:
 
-4. (Opsional) phpMyAdmin lewat profile `tools`, di <http://localhost:8081>:
+   ```bash
+   docker compose exec app php artisan finger:user
+   ```
+
+4. Buka <http://localhost:8000>, lalu login dengan email dan password admin.
+
+5. (Opsional) phpMyAdmin lewat profile `tools`, di <http://localhost:8081>:
 
    ```bash
    docker compose --profile tools up -d phpmyadmin
    ```
 
-5. Lihat log worker / jalankan sekali secara manual:
+6. Lihat log worker / jalankan sekali secara manual:
 
    ```bash
    docker compose logs -f worker
@@ -81,10 +87,35 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed
+php artisan finger:user       # buat admin untuk login
 php artisan finger:check      # cek status sekali
 php artisan serve             # http://127.0.0.1:8000
 php artisan finger:watch      # terminal lain: loop pengecekan
 ```
+
+## Login
+
+Aplikasi punya tepat satu admin. Semua halaman butuh login, kecuali `/up`.
+
+1. Setelah deploy pertama, buat admin satu kali:
+
+   ```bash
+   docker compose exec app php artisan finger:user
+   ```
+
+2. Perintah meminta email dan password. Password tidak muncul di layar.
+3. Untuk mengganti email atau password, jalankan perintah yang sama.
+4. Jika password berganti, maka perintah menghapus semua session. Semua browser wajib login ulang.
+
+Session berlaku 1 bulan tanpa aktivitas (`SESSION_LIFETIME=43200`, dalam menit).
+Dashboard yang terbuka terus tidak logout sendiri, karena stream SSE memperbarui session.
+Jika session berakhir, maka dashboard pindah ke halaman login.
+
+Aplikasi membatasi login gagal sampai 5 kali per menit per IP.
+
+> **Peringatan:** tanpa HTTPS, password dan cookie session lewat internet sebagai teks biasa.
+> Pasang TLS di depan aplikasi sebelum aplikasi terbuka ke internet.
+> HTTPS di luar ruang lingkup perubahan ini.
 
 ## Variabel environment
 
@@ -98,6 +129,7 @@ php artisan finger:watch      # terminal lain: loop pengecekan
 | `FINGER_UPTIME_HOURS` | `24` | Rentang perhitungan kolom uptime (jam) |
 | `FINGER_LOG_RETENTION_DAYS` | `30` | Masa simpan log transisi (hari). Dipakai `finger:prune-logs` |
 | `FINGER_SCHEDULE_ENABLED` | `false` | `true` = `finger:check` tiap menit lewat scheduler (tanpa worker container) |
+| `SESSION_LIFETIME` | `43200` | Batas idle session login (menit). 43200 = 1 bulan |
 
 Scheduler menjalankan `finger:prune-logs` setiap hari pukul 02:00. Jalankan
 `php artisan schedule:work` (atau cron `* * * * * php artisan schedule:run`).
@@ -183,13 +215,12 @@ berdasarkan `ip_address` (`updateOrCreate`), jadi aman dijalankan berulang.
 - Modul presensi/absensi (log kehadiran, shift, rekap).
 - Data karyawan dan pemetaan fingerprint ke karyawan.
 - Laporan absensi (harian/bulanan, export Excel).
-- Autentikasi & hak akses pengguna dashboard.
+- Lebih dari satu admin, peran, atau registrasi.
 
 ## Roadmap
 
 - Notifikasi WhatsApp/Telegram saat perangkat OFFLINE lebih dari N menit.
 - Import data perangkat langsung dari file export perangkat.
-- Autentikasi dashboard (lihat issue #6 di tracker).
 
 ## Testing
 

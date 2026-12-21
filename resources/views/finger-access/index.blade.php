@@ -47,6 +47,28 @@
         .header h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -0.01em; }
         .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
 
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .header-actions form { margin: 0; }
+
+        .logout {
+            font: inherit;
+            font-size: 13px;
+            color: var(--text);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .logout:hover { border-color: var(--accent); color: var(--accent); }
+
         .live {
             display: flex;
             flex-wrap: wrap;
@@ -264,11 +286,17 @@
             <h1>Monitoring Finger Akses Unit 2</h1>
             <p class="subtitle">Status perangkat fingerprint per ruangan &middot; PT Sanbe Farma Unit 2</p>
         </div>
-        <div class="live" id="live">
-            <span class="dot" aria-hidden="true"></span>
-            <span id="live-text">Menghubungkan...</span>
-            <span>&middot;</span>
-            <span>Diperbarui: <strong id="last-updated">{{ $lastUpdated ?? '-' }}</strong></span>
+        <div class="header-actions">
+            <div class="live" id="live">
+                <span class="dot" aria-hidden="true"></span>
+                <span id="live-text">Menghubungkan...</span>
+                <span>&middot;</span>
+                <span>Diperbarui: <strong id="last-updated">{{ $lastUpdated ?? '-' }}</strong></span>
+            </div>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="logout">Keluar</button>
+            </form>
         </div>
     </header>
 
@@ -370,6 +398,7 @@
     var uptimeThreshold = {{ (int) $uptimeThreshold }};
     var dataUrl = @json(route('finger-access.data'), JSON_UNESCAPED_SLASHES);
     var streamUrl = @json(route('finger-access.stream'), JSON_UNESCAPED_SLASHES);
+    var loginUrl = @json(route('login'), JSON_UNESCAPED_SLASHES);
 
     var stream = null;
     var streamErrors = 0;
@@ -541,6 +570,12 @@
             headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             cache: 'no-store'
         }).then(function (response) {
+            // Session berakhir. Arahkan browser ke halaman login, jangan tampilkan data lama.
+            if (response.status === 401) {
+                stopPolling();
+                window.location.href = loginUrl;
+                throw new Error('HTTP 401');
+            }
             if (!response.ok) { throw new Error('HTTP ' + response.status); }
             return response.json();
         }).then(function (payload) {
@@ -599,7 +634,11 @@
         stream.onerror = function () {
             streamErrors++;
 
-            if (streamErrors < 2) { return; }
+            // Browser berhenti menyambung ulang jika server menjawab selain 200, misalnya 401.
+            // Dalam kasus itu, error kedua tidak pernah datang. Jadi langsung pakai jalur cadangan.
+            var browserGaveUp = stream.readyState === EventSource.CLOSED;
+
+            if (streamErrors < 2 && !browserGaveUp) { return; }
 
             // SSE gagal dua kali. Tutup stream dan pakai jalur cadangan.
             closeStream();

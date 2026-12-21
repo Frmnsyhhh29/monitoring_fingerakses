@@ -104,6 +104,8 @@ class UptimeHistoryTest extends TestCase
 
     public function test_endpoint_data_memuat_history_days_dan_history(): void
     {
+        $this->loginAsAdmin();
+
         $this->travelTo(Carbon::parse('2026-12-08 10:00:00'));
 
         $device = $this->makeDevice([
@@ -129,6 +131,8 @@ class UptimeHistoryTest extends TestCase
 
     public function test_halaman_index_merender_strip_batang_harian(): void
     {
+        $this->loginAsAdmin();
+
         $this->travelTo(Carbon::parse('2026-12-08 10:00:00'));
 
         $device = $this->makeDevice([
