@@ -1,6 +1,6 @@
 # Monitoring Finger Akses Unit 2
 
-Sistem monitoring presensi fingerprint berbasis web untuk **PT Sanbe Farma Unit 2**.
+Sistem monitoring status jaringan perangkat finger access berbasis web untuk **PT Sanbe Farma Unit 2**.
 Aplikasi ini menampilkan status **ONLINE/OFFLINE** setiap perangkat finger access
 (sekitar 60 unit di ruangan pabrik, jaringan `192.168.202.x`, port TCP `4370`)
 dan memperbarui dashboard secara near real time (SSE, fallback polling 10 detik).
