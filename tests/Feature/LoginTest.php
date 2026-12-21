@@ -168,9 +168,9 @@ class LoginTest extends TestCase
         $this->get('/up')->assertOk();
     }
 
-    private function makeAdmin(): User
+    protected function makeAdmin(array $attributes = []): User
     {
-        return User::factory()->create([
+        return parent::makeAdmin($attributes + [
             'email' => 'admin@example.com',
             'password' => 'rahasia-benar',
         ]);

@@ -16,6 +16,11 @@ class LoginController extends Controller
      */
     private const MAX_ATTEMPTS = 5;
 
+    /**
+     * Lama hitungan login gagal disimpan, dalam detik.
+     */
+    private const DECAY_SECONDS = 60;
+
     public function create(): View
     {
         return view('auth.login');
@@ -37,7 +42,7 @@ class LoginController extends Controller
         }
 
         if (! Auth::attempt($credentials)) {
-            RateLimiter::hit($key, 60);
+            RateLimiter::hit($key, self::DECAY_SECONDS);
 
             throw ValidationException::withMessages([
                 'email' => 'Email atau password salah.',

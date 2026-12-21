@@ -12,9 +12,17 @@ abstract class TestCase extends BaseTestCase
      */
     protected function loginAsAdmin(): User
     {
-        $admin = User::factory()->create();
+        $admin = $this->makeAdmin();
         $this->actingAs($admin);
 
         return $admin;
+    }
+
+    /**
+     * Buat baris admin di tabel users.
+     */
+    protected function makeAdmin(array $attributes = []): User
+    {
+        return User::factory()->create($attributes);
     }
 }

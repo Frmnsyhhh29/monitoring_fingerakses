@@ -107,11 +107,11 @@ Aplikasi punya tepat satu admin. Semua halaman butuh login, kecuali `/up`.
 3. Untuk mengganti email atau password, jalankan perintah yang sama.
 4. Jika password berganti, maka perintah menghapus semua session. Semua browser wajib login ulang.
 
-Session berlaku 30 hari tanpa aktivitas (`SESSION_LIFETIME=43200`, dalam menit).
+Session berlaku 1 bulan tanpa aktivitas (`SESSION_LIFETIME=43200`, dalam menit).
 Dashboard yang terbuka terus tidak logout sendiri, karena stream SSE memperbarui session.
 Jika session berakhir, maka dashboard pindah ke halaman login.
 
-Login gagal dibatasi 5 kali per menit per IP.
+Aplikasi membatasi login gagal sampai 5 kali per menit per IP.
 
 > **Peringatan:** tanpa HTTPS, password dan cookie session lewat internet sebagai teks biasa.
 > Pasang TLS di depan aplikasi sebelum aplikasi terbuka ke internet.
@@ -129,7 +129,7 @@ Login gagal dibatasi 5 kali per menit per IP.
 | `FINGER_UPTIME_HOURS` | `24` | Rentang perhitungan kolom uptime (jam) |
 | `FINGER_LOG_RETENTION_DAYS` | `30` | Masa simpan log transisi (hari). Dipakai `finger:prune-logs` |
 | `FINGER_SCHEDULE_ENABLED` | `false` | `true` = `finger:check` tiap menit lewat scheduler (tanpa worker container) |
-| `SESSION_LIFETIME` | `43200` | Batas idle session login (menit). 43200 = 30 hari |
+| `SESSION_LIFETIME` | `43200` | Batas idle session login (menit). 43200 = 1 bulan |
 
 Scheduler menjalankan `finger:prune-logs` setiap hari pukul 02:00. Jalankan
 `php artisan schedule:work` (atau cron `* * * * * php artisan schedule:run`).

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
-class SetAdminUser extends Command
+class SetAdmin extends Command
 {
     protected $signature = 'finger:user';
 

@@ -30,7 +30,7 @@ class FingerUserCommandTest extends TestCase
 
     public function test_finger_user_mengganti_admin_yang_ada_tanpa_membuat_admin_kedua(): void
     {
-        $admin = User::factory()->create([
+        $admin = $this->makeAdmin([
             'email' => 'lama@example.com',
             'password' => 'rahasia-lama',
         ]);
@@ -61,7 +61,7 @@ class FingerUserCommandTest extends TestCase
     {
         $this->useDatabaseSessions();
 
-        User::factory()->create([
+        $this->makeAdmin([
             'email' => 'admin@example.com',
             'password' => 'rahasia-lama',
         ]);
