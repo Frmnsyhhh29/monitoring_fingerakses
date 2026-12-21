@@ -22,8 +22,21 @@ class LoginTest extends TestCase
 
     public function test_stream_dan_export_tanpa_session_ditolak(): void
     {
-        $this->get('/finger-access/stream')->assertRedirect('/login');
+        $this->get('/finger-access/stream')->assertUnauthorized();
         $this->get('/finger-access/export')->assertRedirect('/login');
+    }
+
+    public function test_login_setelah_stream_ditolak_kembali_ke_dashboard(): void
+    {
+        $this->makeAdmin();
+
+        // EventSource menyambung ulang ke stream saat session sudah berakhir.
+        $this->get('/finger-access/stream', ['Accept' => 'text/event-stream'])->assertUnauthorized();
+
+        $this->post('/login', [
+            'email' => 'admin@example.com',
+            'password' => 'rahasia-benar',
+        ])->assertRedirect('/');
     }
 
     public function test_halaman_login_menampilkan_form(): void
